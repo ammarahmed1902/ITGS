@@ -1,6 +1,7 @@
 import type { Route } from './routes';
 import type { SiteConfig } from './siteConfig';
 import type { BlogPost } from '../domain/entities/BlogPost';
+import { homeFaqs } from './homeFaqs';
 export const escapeHtml = (value: string) => value.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 export const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g,'\\u003c');
 export function metadata(route: Route, config: SiteConfig, posts: BlogPost[]) {
@@ -13,6 +14,7 @@ export function metadata(route: Route, config: SiteConfig, posts: BlogPost[]) {
   ];
   if(route.breadcrumb.length) graph.push({'@type':'BreadcrumbList',itemListElement:route.breadcrumb.map((item,i)=>({'@type':'ListItem',position:i+1,name:item.name,item:config.origin+item.path}))});
   if(route.pageType==='service') graph.push({'@type':'Service',name:route.breadcrumb.at(-1)?.name,description:route.description,url,provider:{'@id':`${config.origin}/#organization`}});
+  if(route.key==='Home') graph.push({'@type':'FAQPage',mainEntity:homeFaqs.map(f=>({'@type':'Question',name:f.question,acceptedAnswer:{'@type':'Answer',text:f.answer}}))});
   if(post) graph.push({'@type':'Article',headline:post.title,description:route.description,datePublished:post.publishedAt,dateModified:post.updatedAt || post.publishedAt,author:{'@type':'Person',name:post.author},image:post.image,mainEntityOfPage:url,publisher:{'@id':`${config.origin}/#organization`}});
   const image=post?.shareImage || post?.image || config.shareImage;
   const tags=[['name','description',route.description],['name','robots',config.production&&route.indexable?'index, follow':'noindex, follow'],['property','og:type',post?'article':'website'],['property','og:site_name','ITGS'],['property','og:title',route.title],['property','og:description',route.description],['property','og:url',url],['name','twitter:card',image?'summary_large_image':'summary'],['name','twitter:title',route.title],['name','twitter:description',route.description]];
