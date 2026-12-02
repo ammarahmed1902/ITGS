@@ -24,6 +24,7 @@ export default function Hero({ setActivePage }: { setActivePage: (page: string) 
               Explore services <ArrowRight size={18} />
             </a>
           </div>
+          <p className="mt-9 text-sm text-white/65">Plan the right move. Build it well. Learn from what happens next.</p>
         </div>
       </div>
     </HeroCanvas>
