@@ -1,16 +1,18 @@
 import Hero from '../components/home/Hero';
+import ServicesPreview from '../components/home/ServicesPreview';
+import WhyChooseSection from '../components/home/WhyChooseSection';
+import CTASection from '../components/home/CTASection';
 import {
-  ClosingCta,
-  FaqSection,
+  ConceptWorkSection,
+  ConnectedModelSection,
+  ExpertiseSection,
+  HomeFaqSection,
   InsightsSection,
-  PrinciplesSection,
-  ProcessSection,
-  ServicesSection,
   SolutionsSection,
-  WorkSection,
-} from '../components/home/HomeSections';
-import { ApprovedCaseStudies, ApprovedIndustries, ApprovedProofBar, ApprovedTestimonials } from '../components/home/ApprovedContentSections';
+  WhyItgsSection,
+} from '../components/home/HomepageSections';
 import type { BlogPost } from '../domain/entities/BlogPost';
+import { ApprovedCaseStudies, ApprovedIndustries, ApprovedProofBar, ApprovedTestimonials } from '../components/home/ApprovedContentSections';
 
 type Props = {
   setActivePage: (page: string) => void;
@@ -18,23 +20,24 @@ type Props = {
   loading: boolean;
 };
 
-/** Section order is documented in design/HOMEPAGE-STRUCTURE.md. */
 export default function HomePage({ setActivePage, posts, loading }: Props) {
   return (
     <>
       <Hero setActivePage={setActivePage} />
       <ApprovedProofBar />
-      <ServicesSection setActivePage={setActivePage} />
+      <ServicesPreview setActivePage={setActivePage} />
       <SolutionsSection setActivePage={setActivePage} />
-      <ProcessSection setActivePage={setActivePage} />
-      <PrinciplesSection />
-      <WorkSection setActivePage={setActivePage} />
       <ApprovedCaseStudies />
+      <ConceptWorkSection setActivePage={setActivePage} />
       <ApprovedIndustries />
+      <WhyChooseSection />
+      <ConnectedModelSection />
+      <ExpertiseSection />
+      <WhyItgsSection />
       <ApprovedTestimonials />
       <InsightsSection posts={posts} loading={loading} setActivePage={setActivePage} />
-      <FaqSection setActivePage={setActivePage} />
-      <ClosingCta setActivePage={setActivePage} />
+      <HomeFaqSection />
+      <CTASection setActivePage={setActivePage} />
     </>
   );
 }
