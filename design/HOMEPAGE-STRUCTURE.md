@@ -1,48 +1,54 @@
-# Homepage structure (v3) — "simple, decent, clear"
+# Homepage structure (v4) — Figma "Home Page Desing"
 
-Scope: the home page only. The navigation bar and the hero background/canvas are **unchanged**. Hero change = content only.
-Copy is carried over from the existing page. Wording is a separate step ("content discussion") after this structure is approved.
+Scope: the home page only. Layout follows the Figma frame "Home Page Desing" (1280 × 6972). Every word comes from
+the approved copy in `src/components/home/homeContent.ts` and `src/lib/homeFaqs.ts`; `npm run check:copy` verifies
+the built page against it.
 
-## Design principles (Microsoft / Google / IBM style)
+## Locked files
 
-1. **One surface language.** White and light-grey sections, hairline 1px borders, 6px radius, no glows, gradients, glass or dot-grids below the hero.
-2. **One dark moment besides the hero:** the closing CTA band (solid navy).
-3. **Everything is an action.** Each card is one whole link with a visible "Learn more →" label; each section ends with its own link; one primary button per view.
-4. **8px rhythm, one type scale.** Section padding 64 / 80 / 96. Headings 32–48px, body 16px, line length ≤ 65 characters.
-5. **Quiet motion.** Only colour/border/arrow transitions (150–200ms), all behind `motion-safe`.
-6. **Accessible by default.** 44px minimum targets, visible focus, AA contrast, headings in order, landmarks labelled.
+The hero background and its animation must not change:
+
+- `src/components/home/HeroCanvas.tsx`
+- `src/index.css` (holds the hero canvas rules and keyframes)
+
+Homepage styles live in `src/components/home/home.css`. Hero content is a layer on top, in `src/components/home/Hero.tsx`.
 
 ## Section order (top to bottom)
 
-| # | Section | Purpose | Primary action | SEO role |
-|---|---------|---------|----------------|----------|
-| 1 | Hero (existing canvas) | Say what ITGS does | Contact us / Explore services | the only `h1` |
-| 2 | Proof bar (renders only when approved proof exists) | Trust | — | — |
-| 3 | `#services` — 9 services in 3 groups (Build / Grow / Commerce & operations) | Find the right service in one glance | each card → service page | internal links to all 9 service URLs with descriptive text |
-| 4 | `#solutions` — "What are you trying to achieve?" (6 goals) | Start from the goal, not the service | each tile → solution anchor | links to `/solutions/` |
-| 5 | `#how-we-work` — Discover · Define · Deliver · Improve | Show the process and remove risk | Contact us | process / HowTo-style content |
-| 6 | `#why-itgs` — 4 principles | Differentiation in one row | — | entity clarity |
-| 7 | `#work` — internal concepts (honestly labelled) | Show how work is framed | each concept → its service | links to `/work/` |
-| 8 | Approved case studies / industries / testimonials (conditional) | Proof when verified | link to case study | — |
-| 9 | Insights (conditional) | Fresh content signal | each article | article links |
-| 10 | `#faq` — 6 questions | Remove objections | Contact us | `FAQPage` JSON-LD |
-| 11 | Closing CTA band | Convert | Contact us / Explore our work | — |
+| # | Section | Surface | Component |
+|---|---------|---------|-----------|
+| 1 | Sticky glass header | dark glass | `HomeHeader` (rendered by `App` for the Home route only) |
+| 2 | Hero content on the locked background | hero canvas | `Hero` |
+| 3 | Stats bar | dark navy | `StatsBar` |
+| 4 | `#services` — 9 cards in 3 groups (Build / Grow / Commerce) | light | `ServicesSection` |
+| 5 | `#work` — 3 case study cards | white | `CaseStudiesSection` |
+| 6 | `#industries` — 5 tiles | light | `IndustriesSection` |
+| 7 | `#process` — 4 steps | dark navy | `ProcessSection` |
+| 8 | `#why-itgs` — text left, 4 points right | light | `WhySection` |
+| 9 | `#testimonials` — 3 cards | white | `TestimonialsSection` |
+| 10 | `#insights` — 3 cards | light | `InsightsSection` |
+| 11 | `#faq` — accordion | white | `FaqSection` |
+| 12 | `#proposal` — final CTA band with form | dark navy | `FinalCta` |
+| 13 | Footer | darkest navy | `HomeFooter` (Home route only) |
 
-Removed from the home page (duplicates of sections above): "The stack follows the problem" (capabilities list repeated the services), the 7-step "connected model" dark band (merged into section 5), and the separate "Why choose" block.
+Mobile only: a sticky bottom bar with "Free Proposal" and "WhatsApp" (`MobileStickyBar`).
 
-## Hero (content only)
+Other pages keep the shared `Navbar` and `Footer`.
 
-Kept: eyebrow, headline, paragraph, the two buttons, the whole canvas.
-Removed: the low-contrast tagline under the buttons ("Plan the right move…"), because it was a third, unclickable line competing with the actions.
+## Headings and SEO
 
-## SEO checklist for this page
+- One `h1` (the hero headline). Each section title is an `h2`. Card, case study, step and FAQ titles are `h3`.
+- Service cards link to the nine service pages with the approved link text.
+- JSON-LD: Organization, WebSite, WebPage and FAQPage. No Review schema until real testimonials exist.
 
-- One `h1`; every section is an `h2`; cards are `h3`.
-- All 9 service pages are reachable from the home page through real `<a href>` links with descriptive anchor text.
-- `FAQPage` structured data generated from the same data that renders the FAQ, so markup and visible text cannot drift apart.
-- Section landmarks use `aria-labelledby`; anchors `#services`, `#solutions`, `#how-we-work`, `#why-itgs`, `#work`, `#faq` are stable and linkable.
-- Existing title, description, canonical, Open Graph, Organization/WebSite/WebPage/Breadcrumb data remain.
+## Leads
 
-## Not in this step
+- Both forms post to `/api/contact` with `formType: "proposal"`. The hero form sends one field (a website or an email);
+  the closing form sends name, email, service and budget range. Both carry a honeypot field.
+- Analytics events: `form_submit`, `proposal_click`, `whatsapp_click` (first-party, consent-gated emitter in `src/lib/analytics.ts`).
+- Database: `supabase/migrations/20261207_proposal_requests.sql` must be applied for website-only and Graphic Design requests.
 
-Copy rewrite, keyword targeting, real proof (logos, case studies, testimonials), photography, font self-hosting.
+## Open placeholders
+
+Everything in `[square brackets]` on the page is content still owed. `npm run check:copy` prints the current list.
+The WhatsApp number is set in `homeContent.ts` (`whatsappNumber`); the sticky bar button is inactive until it is filled.

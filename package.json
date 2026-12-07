@@ -12,7 +12,8 @@
     "preview": "node scripts/preview.mjs",
     "test:routes": "node --test tests/routes.test.mjs",
     "test:e2e": "playwright test",
-    "release": "npm run lint && npm test && npm run build && npm run test:routes"
+    "check:copy": "node scripts/check-homepage-copy.mjs",
+    "release": "npm run lint && npm test && npm run build && npm run test:routes && npm run check:copy"
   },
   "dependencies": {
     "lucide-react": "^0.546.0",

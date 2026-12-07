@@ -1,91 +1,72 @@
-import type { ReactNode } from 'react';
+import { useState } from 'react';
 import {
-  ArrowRight, ChevronDown, CircleGauge, Code2, Compass, LayoutTemplate, Layers3, Search,
-  ShoppingBag, Smartphone, Target, UsersRound, type LucideIcon,
+  ArrowRight, BadgeDollarSign, Building2, ChevronDown, CircleCheck, CloudCog, Code2, Headset, Home, Landmark,
+  Megaphone, Palette, PenTool, Search, ShoppingBag, ShoppingCart, Smartphone, Store, Target, TrendingUp,
+  type LucideIcon,
 } from 'lucide-react';
-import type { BlogPost } from '../../domain/entities/BlogPost';
 import { homeFaqs } from '../../lib/homeFaqs';
-import { pathForPage, servicePath, trackSiteEvent } from '../../lib/siteNavigation';
-import { SERVICE_CARD_CATALOG } from '../service-cards/serviceCards';
+import { servicePath } from '../../lib/siteNavigation';
+import { FullProposalForm } from './ProposalForms';
+import {
+  caseStudies, faq, finalCta, industries, insights, process, services, stats, testimonials, why,
+  type IndustryIcon, type InsightIcon, type ServiceIcon,
+} from './homeContent';
 
-/*
- * Homepage sections below the hero.
- * Visual language: white / light-grey surfaces, 1px borders, 6px radius, one blue accent.
- * Every card is a single link; every section ends with an action.
+/**
+ * Homepage sections below the hero, in page order. Copy comes from homeContent.ts.
+ * Section titles are h2; card and case study titles are h3.
  */
 
-type Navigate = { setActivePage: (page: string) => void };
+const serviceIcons: Record<ServiceIcon, LucideIcon> = {
+  code: Code2, phone: Smartphone, design: PenTool, search: Search, megaphone: Megaphone,
+  target: Target, cart: ShoppingBag, palette: Palette, headset: Headset,
+};
+const industryIcons: Record<IndustryIcon, LucideIcon> = {
+  enterprise: Building2, government: Landmark, saas: CloudCog, store: Store, realestate: Home,
+};
+const insightIcons: Record<InsightIcon, LucideIcon> = { cost: BadgeDollarSign, search: TrendingUp, sales: ShoppingCart };
 
-const linkClass = 'group inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-electric hover:underline underline-offset-4';
-const arrowClass = 'shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1';
+const light = 'home-scope home-section bg-[var(--home-light)]';
+const white = 'home-scope home-section bg-white';
+const navy = 'home-scope home-dark home-section bg-[var(--home-navy)] text-white';
+const iconClass = 'text-[var(--home-icon)]';
 
-function SectionHeader({ id, eyebrow, title, intro, action }: { id: string; eyebrow: string; title: string; intro?: string; action?: ReactNode }) {
+export function StatsBar() {
   return (
-    <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-      <div className="max-w-2xl">
-        <span className="eyebrow">{eyebrow}</span>
-        <h2 id={id} className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">{title}</h2>
-        {intro && <p className="mt-4 text-base leading-7 md:text-lg md:leading-8">{intro}</p>}
-      </div>
-      {action}
-    </div>
+    <section className="home-scope home-dark bg-[var(--home-navy)] py-10 text-white md:py-12" aria-label="ITGS in numbers">
+      <ul className="home-container m-0 grid list-none gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => (
+          <li key={stat.label} className="border-white/15 sm:pr-6 lg:border-l lg:pl-8 lg:first:border-l-0 lg:first:pl-0">
+            <p className="text-[2.5rem] font-semibold leading-none tracking-[-0.03em] text-white">{stat.value}</p>
+            <p className="mt-2 text-[15px] text-[#c3d2e0]">{stat.label}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
-function PageLink({ page, setActivePage, event, className = linkClass, children }: Navigate & { page: string; event: string; className?: string; children: ReactNode }) {
+export function ServicesSection() {
   return (
-    <a
-      href={pathForPage(page)}
-      onClick={(e) => { e.preventDefault(); trackSiteEvent(event, { location: 'homepage' }); setActivePage(page); }}
-      className={className}
-    >
-      {children}
-    </a>
-  );
-}
+    <section id="services" className={light} aria-labelledby="services-title">
+      <div className="home-container">
+        <h2 id="services-title" className="home-h2">{services.title}</h2>
+        <p className="home-lead">{services.intro}</p>
 
-/* ---------- 1. Services ---------- */
-
-const serviceGroups = [
-  { title: 'Build', summary: 'Websites, apps and interfaces.', ids: ['web-development', 'mobile-development', 'ui-ux-design'] },
-  { title: 'Grow', summary: 'Be found, convert and learn.', ids: ['digital-marketing', 'seo', 'lead-generation'] },
-  { title: 'Commerce & operations', summary: 'Sell, present and keep things running.', ids: ['e-commerce', 'graphic-design', 'virtual-assistance'] },
-] as const;
-
-export function ServicesSection({ setActivePage }: Navigate) {
-  return (
-    <section id="services" className="section-space scroll-mt-28 bg-white" aria-labelledby="services-title">
-      <div className="site-container">
-        <SectionHeader
-          id="services-title"
-          eyebrow="Services"
-          title="Nine services. One connected team."
-          intro="Choose the area you need. Every service links to its own page with deliverables and process."
-          action={<PageLink page="Services" setActivePage={setActivePage} event="services_hub_click">View all services <ArrowRight size={17} className={arrowClass} aria-hidden="true" /></PageLink>}
-        />
-        <div className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-8">
-          {serviceGroups.map((group) => (
-            <div key={group.title}>
-              <div className="border-b-2 border-ink pb-3">
-                <h3 className="text-xl">{group.title}</h3>
-                <p className="mt-1 text-sm">{group.summary}</p>
-              </div>
-              <ul className="divide-y divide-border">
-                {group.ids.map((id) => {
-                  const { title, description, icon: Icon } = SERVICE_CARD_CATALOG[id];
+        <div className="mt-12 grid gap-10 lg:grid-cols-3 lg:gap-6">
+          {services.groups.map((group) => (
+            <div key={group.name} role="group" aria-labelledby={`services-group-${group.name}`}>
+              <p id={`services-group-${group.name}`} className="border-b border-[var(--home-line)] pb-3 text-lg font-semibold text-ink">{group.name}</p>
+              <ul className="m-0 mt-5 grid list-none gap-5 p-0 md:grid-cols-3 lg:grid-cols-1">
+                {group.cards.map((card) => {
+                  const Icon = serviceIcons[card.icon];
                   return (
-                    <li key={id}>
-                      <a
-                        href={servicePath(id)}
-                        onClick={(e) => { e.preventDefault(); trackSiteEvent('service_page_click', { service: id, location: 'homepage_services' }); setActivePage(`Service:${id}`); }}
-                        className="group -mx-3 flex gap-4 rounded-md px-3 py-5 motion-safe:transition-colors hover:bg-[#f2f6fc] focus-visible:bg-[#f2f6fc]"
-                      >
-                        <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-white text-electric"><Icon size={20} strokeWidth={1.8} aria-hidden="true" /></span>
-                        <span className="min-w-0">
-                          <span className="block text-[17px] font-semibold leading-6 tracking-[-.01em] text-ink">{title}</span>
-                          <span className="mt-1 line-clamp-3 block text-sm leading-6">{description}</span>
-                          <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-electric">Learn more <ArrowRight size={15} className={arrowClass} aria-hidden="true" /></span>
-                        </span>
+                    <li key={card.id} className="home-card flex flex-col p-6">
+                      <Icon size={26} className={iconClass} aria-hidden="true" />
+                      <h3 className="mt-4 text-xl leading-snug">{card.title}</h3>
+                      <p className="mt-2 flex-1 text-[15px] leading-6">{card.text}</p>
+                      <a href={servicePath(card.id)} className="mt-4 inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-ink hover:text-electric">
+                        {card.link} <ArrowRight size={16} aria-hidden="true" />
                       </a>
                     </li>
                   );
@@ -94,46 +75,53 @@ export function ServicesSection({ setActivePage }: Navigate) {
             </div>
           ))}
         </div>
+
+        <a href="/services/" className="home-btn mt-10">{services.button}</a>
       </div>
     </section>
   );
 }
 
-/* ---------- 2. Solutions (start from the goal) ---------- */
-
-const solutions: { title: string; copy: string; id: string; icon: LucideIcon }[] = [
-  { title: 'Launch a digital product', copy: 'Move from a defined opportunity to a usable web or mobile product.', id: 'launch-digital-product', icon: Code2 },
-  { title: 'Modernize an existing product', copy: 'Clarify user journeys and improve an existing website or application.', id: 'modernize-product', icon: LayoutTemplate },
-  { title: 'Improve organic visibility', copy: 'Strengthen technical foundations, intent-led architecture and useful discovery paths.', id: 'improve-organic-visibility', icon: Search },
-  { title: 'Generate qualified demand', copy: 'Connect audience, acquisition, conversion and qualification around useful opportunities.', id: 'generate-qualified-demand', icon: Target },
-  { title: 'Strengthen online commerce', copy: 'Connect storefront experience, marketplace needs and day-to-day operations.', id: 'strengthen-online-commerce', icon: ShoppingBag },
-  { title: 'Improve digital operations', copy: 'Clarify recurring work and decide what should be delegated, improved or automated.', id: 'improve-digital-operations', icon: Smartphone },
-];
-
-export function SolutionsSection({ setActivePage }: Navigate) {
+/** Decorative browser-window sketch used where a project screenshot will go. */
+function WindowSketch({ columns }: { columns: number }) {
   return (
-    <section id="solutions" className="section-space scroll-mt-28 bg-[#f4f6f8]" aria-labelledby="solutions-title">
-      <div className="site-container">
-        <SectionHeader
-          id="solutions-title"
-          eyebrow="Solutions"
-          title="What are you trying to achieve?"
-          intro="Start with the outcome. We connect it to the right capability."
-          action={<PageLink page="Solutions" setActivePage={setActivePage} event="solutions_hub_click">View all solutions <ArrowRight size={17} className={arrowClass} aria-hidden="true" /></PageLink>}
-        />
-        <ul className="mt-12 grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
-          {solutions.map(({ title, copy, id, icon: Icon }) => (
-            <li key={id} className="bg-white">
-              <a
-                href={`${pathForPage('Solutions')}#${id}`}
-                onClick={(e) => { e.preventDefault(); trackSiteEvent('solution_path_click', { solution: id }); setActivePage('Solutions'); }}
-                className="group flex h-full min-h-[14rem] flex-col p-6 motion-safe:transition-colors hover:bg-[#f2f6fc] focus-visible:bg-[#f2f6fc] md:p-8"
-              >
-                <Icon size={26} strokeWidth={1.6} className="text-electric" aria-hidden="true" />
-                <h3 className="mt-6 text-xl leading-7">{title}</h3>
-                <p className="mt-2 text-sm leading-6">{copy}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-electric">Explore solution <ArrowRight size={15} className={arrowClass} aria-hidden="true" /></span>
-              </a>
+    <div className="rounded-lg bg-[var(--home-navy)] p-4" aria-hidden="true">
+      <div className="flex gap-1.5">
+        <span className="size-1.5 rounded-full bg-[var(--home-cyan)]" /><span className="size-1.5 rounded-full bg-white/25" /><span className="size-1.5 rounded-full bg-white/25" />
+      </div>
+      <div className="mt-3 rounded-md bg-[var(--home-navy-raised)] p-4">
+        <div className="h-2 w-2/3 rounded bg-white/25" />
+        <div className="mt-2 h-2 w-1/3 rounded bg-white/15" />
+        <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+          {Array.from({ length: columns }, (_, index) => <div key={index} className="h-10 rounded bg-[var(--home-navy)]" />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CaseStudiesSection() {
+  return (
+    <section id="work" className={white} aria-labelledby="work-title">
+      <div className="home-container">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 id="work-title" className="home-h2">{caseStudies.title}</h2>
+            <p className="home-lead">{caseStudies.intro}</p>
+          </div>
+          <a href="/work/" className="home-btn shrink-0 self-start md:self-auto">{caseStudies.button}</a>
+        </div>
+
+        <ul className="m-0 mt-12 grid list-none gap-6 p-0 lg:grid-cols-3">
+          {caseStudies.cards.map((card, index) => (
+            <li key={index} className="home-card flex flex-col bg-[var(--home-light)] p-6">
+              <WindowSketch columns={3 - index} />
+              <h3 className="mt-6 text-xl leading-snug">{card.title}</h3>
+              {card.text && <p className="mt-3 text-[15px] leading-6">{card.text}</p>}
+              <p className="mt-4 flex-1 text-[15px] font-semibold leading-6 text-ink">{caseStudies.resultLabel} {card.result}</p>
+              <ul className="m-0 mt-5 flex list-none flex-wrap gap-2 border-t border-[var(--home-line)] p-0 pt-5" aria-label="Project tags">
+                {card.tags.map((tag) => <li key={tag} className="rounded-full bg-[#e3edf9] px-3 py-1 text-xs font-semibold text-ink">{tag}</li>)}
+              </ul>
             </li>
           ))}
         </ul>
@@ -142,31 +130,41 @@ export function SolutionsSection({ setActivePage }: Navigate) {
   );
 }
 
-/* ---------- 3. How we work ---------- */
-
-const steps = [
-  { title: 'Discover', copy: 'Clarify the business goal, audience, requirements, existing systems and constraints.' },
-  { title: 'Define', copy: 'Turn the evidence into a focused scope, roadmap, architecture and measures.' },
-  { title: 'Deliver', copy: 'Coordinate design, development, implementation, quality checks and launch.' },
-  { title: 'Improve', copy: 'Use analytics, search insight and product feedback to guide the next iteration.' },
-];
-
-export function ProcessSection({ setActivePage }: Navigate) {
+export function IndustriesSection() {
   return (
-    <section id="how-we-work" className="section-space scroll-mt-28 bg-white" aria-labelledby="process-title">
-      <div className="site-container">
-        <SectionHeader
-          id="process-title"
-          eyebrow="How we work"
-          title="A clear path from question to continuous improvement."
-          action={<PageLink page="Contact" setActivePage={setActivePage} event="contact_cta_click_process">Discuss your project <ArrowRight size={17} className={arrowClass} aria-hidden="true" /></PageLink>}
-        />
-        <ol className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-          {steps.map(({ title, copy }, index) => (
-            <li key={title} className="relative border-t-2 border-ink pt-5 lg:pr-8 lg:[&:not(:first-child)]:pl-8 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:border-l-border">
-              <span className="text-sm font-semibold tabular-nums text-electric">{String(index + 1).padStart(2, '0')}</span>
-              <h3 className="mt-3 text-2xl">{title}</h3>
-              <p className="mt-3 text-sm leading-6">{copy}</p>
+    <section id="industries" className={light} aria-labelledby="industries-title">
+      <div className="home-container">
+        <h2 id="industries-title" className="home-h2">{industries.title}</h2>
+        <ul className="m-0 mt-12 grid list-none gap-5 p-0 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+          {industries.tiles.map((tile) => {
+            const Icon = industryIcons[tile.icon];
+            return (
+              <li key={tile.name} className="home-card p-6">
+                <Icon size={26} className={iconClass} aria-hidden="true" />
+                <h3 className="mt-4 text-lg leading-snug">{tile.name}</h3>
+                <p className="mt-2 text-sm leading-6">{tile.text}</p>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function ProcessSection() {
+  return (
+    <section id="process" className={navy} aria-labelledby="process-title">
+      <div className="home-container">
+        <h2 id="process-title" className="home-h2 text-white">{process.title}</h2>
+        <ol className="m-0 mt-12 grid list-none gap-10 p-0 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+          {process.steps.map((step, index) => (
+            <li key={step.number} className="relative">
+              {/* Connector line between the numbered markers on wide screens. */}
+              {index < process.steps.length - 1 && <span className="absolute left-12 right-[-2rem] top-5 hidden h-px bg-white/15 lg:block" aria-hidden="true" />}
+              <span className="relative flex size-10 items-center justify-center rounded-full border border-[var(--home-cyan)] bg-[var(--home-navy-raised)] text-xs font-semibold text-[var(--home-cyan)]" aria-hidden="true">{step.number}</span>
+              <h3 className="mt-5 text-xl text-white">{step.name}</h3>
+              <p className="mt-3 text-[15px] leading-7 text-[#c3d2e0]">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -175,147 +173,130 @@ export function ProcessSection({ setActivePage }: Navigate) {
   );
 }
 
-/* ---------- 4. Why ITGS ---------- */
-
-const principles: { title: string; copy: string; icon: LucideIcon }[] = [
-  { title: 'One accountable team', copy: 'Strategy, design, development and growth share the same context and priorities.', icon: UsersRound },
-  { title: 'Strategy before execution', copy: 'Clarify the problem, audience, scope and success criteria before implementation begins.', icon: Compass },
-  { title: 'Decisions tied to an objective', copy: 'Technical and marketing choices are discussed in relation to the agreed business goal.', icon: Target },
-  { title: 'Built to keep improving', copy: 'Design and delivery leave room for evidence, maintenance and the next useful iteration.', icon: CircleGauge },
-];
-
-export function PrinciplesSection() {
+export function WhySection() {
   return (
-    <section id="why-itgs" className="section-space scroll-mt-28 bg-[#f4f6f8]" aria-labelledby="why-itgs-title">
-      <div className="site-container">
-        <SectionHeader id="why-itgs-title" eyebrow="Why ITGS" title="A clearer way to coordinate digital work." intro="Shared context keeps strategy, design, delivery and improvement moving toward the same objective." />
-        <ul className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {principles.map(({ title, copy, icon: Icon }) => (
-            <li key={title}>
-              <Icon size={28} strokeWidth={1.6} className="text-electric" aria-hidden="true" />
-              <h3 className="mt-5 text-lg leading-7">{title}</h3>
-              <p className="mt-2 text-sm leading-6">{copy}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- 5. Work (internal concepts, honestly labelled) ---------- */
-
-const concepts: { label: string; title: string; copy: string; service: string; icon: LucideIcon }[] = [
-  { label: 'Web development', title: 'A clearer customer portal', copy: 'Project navigation, files, updates and delivery status organized into one focused workspace.', service: 'web-development', icon: Layers3 },
-  { label: 'Mobile app development', title: 'A simpler booking journey', copy: 'A connected mobile flow for selecting a service, reviewing details and confirming a booking.', service: 'mobile-development', icon: Smartphone },
-  { label: 'UI/UX design', title: 'From flow to finished interface', copy: 'A user flow, wireframe and interface that make the design decisions easy to follow.', service: 'ui-ux-design', icon: LayoutTemplate },
-];
-
-export function WorkSection({ setActivePage }: Navigate) {
-  return (
-    <section id="work" className="section-space scroll-mt-28 bg-white" aria-labelledby="work-title">
-      <div className="site-container">
-        <SectionHeader
-          id="work-title"
-          eyebrow="Our work"
-          title="See how we frame and communicate the work."
-          intro="Self-initiated concepts. Not client work. No performance claims."
-          action={<PageLink page="Work" setActivePage={setActivePage} event="work_hub_click">View all work <ArrowRight size={17} className={arrowClass} aria-hidden="true" /></PageLink>}
-        />
-        <ul className="mt-12 grid gap-6 lg:grid-cols-3">
-          {concepts.map(({ label, title, copy, service, icon: Icon }) => (
-            <li key={title}>
-              <a
-                href={servicePath(service)}
-                onClick={(e) => { e.preventDefault(); trackSiteEvent('internal_concept_click', { service }); setActivePage(`Service:${service}`); }}
-                className="group flex h-full flex-col rounded-md border border-border bg-white p-6 motion-safe:transition-colors hover:border-electric md:p-8"
-              >
-                <span className="flex size-12 items-center justify-center rounded-md bg-[#eaf1ff] text-electric"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span>
-                <span className="mt-6 text-xs font-semibold uppercase tracking-[.12em] text-electric">{label}</span>
-                <h3 className="mt-2 text-xl leading-7">{title}</h3>
-                <p className="mt-3 text-sm leading-6">{copy}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-electric">Explore {label.toLowerCase()} <ArrowRight size={15} className={arrowClass} aria-hidden="true" /></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- 6. Insights (only when approved articles exist) ---------- */
-
-export function InsightsSection({ posts, loading, setActivePage }: { posts: BlogPost[]; loading: boolean } & Navigate) {
-  const published = posts.filter((post) => post.status === 'Published' && post.approved).slice(0, 3);
-  if (!loading && published.length === 0) return null;
-  return (
-    <section id="insights" className="section-space scroll-mt-28 bg-[#f4f6f8]" aria-labelledby="insights-title">
-      <div className="site-container">
-        <SectionHeader
-          id="insights-title"
-          eyebrow="Insights"
-          title="Useful thinking for the next decision."
-          action={<PageLink page="Blog" setActivePage={setActivePage} event="insights_hub_click">Browse all insights <ArrowRight size={17} className={arrowClass} aria-hidden="true" /></PageLink>}
-        />
-        <ul className="mt-12 grid gap-6 lg:grid-cols-3">
-          {(loading ? [] : published).map((post) => (
-            <li key={post.id}>
-              <a href={`/insights/${post.slug}/`} className="group flex h-full flex-col rounded-md border border-border bg-white p-6 motion-safe:transition-colors hover:border-electric md:p-8">
-                <span className="text-xs font-semibold uppercase tracking-[.12em] text-electric">{post.category}</span>
-                <h3 className="mt-3 text-xl leading-7">{post.title}</h3>
-                <p className="mt-3 line-clamp-3 text-sm leading-6">{post.excerpt || post.content}</p>
-                <span className="mt-auto flex items-center justify-between pt-6 text-xs"><span>{post.date} · {post.readTime}</span><span className="inline-flex items-center gap-1.5 text-sm font-semibold text-electric">Read <ArrowRight size={15} className={arrowClass} aria-hidden="true" /></span></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- 7. FAQ ---------- */
-
-export function FaqSection({ setActivePage }: Navigate) {
-  return (
-    <section id="faq" className="section-space scroll-mt-28 bg-white" aria-labelledby="faq-title">
-      <div className="site-container grid gap-10 lg:grid-cols-[.7fr_1.3fr] lg:gap-20">
+    <section id="why-itgs" className={light} aria-labelledby="why-title">
+      <div className="home-container grid gap-10 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-14">
         <div>
-          <span className="eyebrow">FAQ</span>
-          <h2 id="faq-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1]">Before we start.</h2>
-          <p className="mt-4 max-w-sm text-base leading-7">Clear expectations begin with the questions that shape scope and fit.</p>
-          <PageLink page="Contact" setActivePage={setActivePage} event="contact_cta_click_faq" className={`${linkClass} mt-4`}>Ask us something else <ArrowRight size={17} className={arrowClass} aria-hidden="true" /></PageLink>
+          <h2 id="why-title" className="home-h2">{why.title}</h2>
+          <p className="home-lead">{why.paragraph}</p>
         </div>
-        <div className="border-t border-border">
-          {homeFaqs.map(({ question, answer }) => (
-            <details key={question} className="group border-b border-border">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-5 py-4 text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                {question}
-                <ChevronDown className="shrink-0 text-steel motion-safe:transition-transform group-open:rotate-180" size={20} aria-hidden="true" />
-              </summary>
-              <p className="max-w-2xl pb-6 pr-8 text-[15px] leading-7">{answer}</p>
-            </details>
+        <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2">
+          {why.points.map((point) => (
+            <li key={point} className="home-card p-6">
+              <CircleCheck size={24} className={iconClass} aria-hidden="true" />
+              <p className="mt-4 text-lg font-semibold leading-snug text-ink">{point}</p>
+            </li>
           ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function TestimonialsSection() {
+  return (
+    <section id="testimonials" className={white} aria-labelledby="testimonials-title">
+      <div className="home-container">
+        <h2 id="testimonials-title" className="home-h2">{testimonials.title}</h2>
+        <ul className="m-0 mt-12 grid list-none gap-6 p-0 lg:grid-cols-3">
+          {testimonials.cards.map((card, index) => (
+            <li key={index} className="home-card bg-[var(--home-light)] p-6">
+              <figure className="m-0 flex h-full flex-col">
+                <blockquote className="m-0 flex-1 text-base leading-7 text-ink">“{card.quote}”</blockquote>
+                <figcaption className="mt-6 border-t border-[var(--home-line)] pt-5 text-sm leading-6">
+                  <span className="block font-semibold text-ink">{card.name}</span>
+                  <span className="block">{card.role}, {card.company}</span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function InsightsSection() {
+  return (
+    <section id="insights" className={light} aria-labelledby="insights-title">
+      <div className="home-container">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 id="insights-title" className="home-h2">{insights.title}</h2>
+            <p className="home-lead">{insights.intro}</p>
+          </div>
+          <a href="/insights/" className="home-btn shrink-0 self-start md:self-auto">{insights.button}</a>
+        </div>
+        <ul className="m-0 mt-12 grid list-none gap-6 p-0 md:grid-cols-3">
+          {insights.cards.map((card) => {
+            const Icon = insightIcons[card.icon];
+            return (
+              <li key={card.title} className="home-card overflow-hidden">
+                <div className="flex h-36 items-center justify-center bg-[var(--home-navy)]" aria-hidden="true">
+                  <Icon size={40} className="text-[var(--home-cyan)]" />
+                </div>
+                <h3 className="p-6 text-lg leading-snug">{card.title}</h3>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+export function FaqSection() {
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set([0]));
+  const toggle = (index: number) => setOpen((current) => {
+    const next = new Set(current);
+    if (next.has(index)) next.delete(index); else next.add(index);
+    return next;
+  });
+  return (
+    <section id="faq" className={white} aria-labelledby="faq-title">
+      <div className="home-container grid gap-10 lg:grid-cols-[4fr_8fr] lg:gap-14">
+        <h2 id="faq-title" className="home-h2">{faq.title}</h2>
+        <div className="grid gap-3">
+          {homeFaqs.map((item, index) => {
+            const expanded = open.has(index);
+            return (
+              <div key={item.question} className="home-card bg-[var(--home-light)]">
+                <h3 className="text-base tracking-normal">
+                  <button
+                    type="button"
+                    id={`faq-button-${index}`}
+                    aria-expanded={expanded}
+                    aria-controls={`faq-panel-${index}`}
+                    onClick={() => toggle(index)}
+                    className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-5 py-3 text-left font-semibold text-ink"
+                  >
+                    {item.question}
+                    <ChevronDown size={20} aria-hidden="true" className={`shrink-0 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+                  </button>
+                </h3>
+                <div id={`faq-panel-${index}`} role="region" aria-labelledby={`faq-button-${index}`} hidden={!expanded}>
+                  <p className="border-t border-[var(--home-line)] px-5 py-4 text-[15px] leading-7">{item.answer}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-/* ---------- 8. Closing call to action ---------- */
-
-export function ClosingCta({ setActivePage }: Navigate) {
+export function FinalCta() {
   return (
-    <section className="bg-midnight py-16 text-white md:py-20" aria-labelledby="closing-cta-title">
-      <div className="site-container flex flex-col justify-between gap-8 lg:flex-row lg:items-center lg:gap-16">
-        <div className="max-w-2xl">
-          <h2 id="closing-cta-title" className="text-[clamp(2rem,3.6vw,3rem)] leading-[1.1] text-white">Let’s discuss what you need next.</h2>
-          <p className="mt-4 text-base leading-7 text-white/75 md:text-lg md:leading-8">Share your goals and we will suggest the most useful next step.</p>
+    <section id="proposal" className={navy} aria-labelledby="proposal-title">
+      <div className="home-container grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14">
+        <div>
+          <h2 id="proposal-title" className="home-h2 text-white">{finalCta.title}</h2>
+          <p className="home-lead text-[#c3d2e0]">{finalCta.text}</p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <PageLink page="Contact" setActivePage={setActivePage} event="contact_cta_click_homepage_final" className="btn-light">Contact us <ArrowRight size={18} aria-hidden="true" /></PageLink>
-          <PageLink page="Work" setActivePage={setActivePage} event="work_hub_click_final" className="btn-outline-dark">Explore our work <ArrowRight size={18} aria-hidden="true" /></PageLink>
+        <div className="rounded-xl border border-white/10 bg-[var(--home-navy-raised)] p-6 md:p-8">
+          <FullProposalForm />
         </div>
       </div>
     </section>

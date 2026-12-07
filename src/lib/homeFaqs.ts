@@ -1,9 +1,9 @@
 /** Single source for the homepage FAQ: it renders the visible list and the FAQPage structured data. */
 export const homeFaqs = [
-  { question: 'What services does ITGS provide?', answer: 'ITGS brings together web and mobile development, UI/UX and creative work, digital marketing, search, lead generation, e-commerce services and operational support. The exact combination depends on the objective and agreed scope.' },
-  { question: 'Can ITGS handle development and digital marketing together?', answer: 'The connected model is designed for work that crosses product, design, development and growth. Responsibilities, access, measures and deliverables are confirmed before work begins.' },
-  { question: 'How does a new engagement begin?', answer: 'A first conversation focuses on the goal, current situation, users, constraints and timing. ITGS can then propose an appropriate discovery or delivery scope for confirmation.' },
-  { question: 'Can ITGS improve an existing website or software product?', answer: 'Yes. Existing products can be reviewed around a defined problem, journey or technical need. The review method and access requirements are agreed as part of the scope.' },
-  { question: 'Is ongoing support available after launch?', answer: 'Support, maintenance and improvement work can be discussed. Coverage, response expectations and commercial terms require confirmation for each engagement.' },
-  { question: 'How are project timelines determined?', answer: 'Timelines depend on scope, dependencies, review cycles, integrations and team availability. A working plan is agreed only after those factors are understood.' },
+  { question: 'How much does a website cost?', answer: 'It depends on the number of pages and the features you need. Most of our website projects fall between [lowest price] and [highest price] in US dollars. You get a fixed quote after a short call.' },
+  { question: 'How long does it take to build a website?', answer: 'A small business website takes about [number] weeks. Larger sites and web apps take longer, and we give you the dates in writing before we start.' },
+  { question: 'How long does SEO take to work?', answer: 'SEO is slow at the start. Most sites see the first movement in a few months, and steady results take longer. Anyone who promises page one in a few weeks is guessing.' },
+  { question: 'Do you work with clients outside Pakistan?', answer: 'Yes. Most of our clients are in the US, UK and UAE. We work in English and set meetings in your time zone.' },
+  { question: 'Do you offer support after launch?', answer: 'Yes. Every project includes [number] days of free support. After that you can pick a monthly support plan or pay per task.' },
+  { question: 'Which technologies do you use?', answer: 'For websites we use React, Next.js, WordPress and Shopify. For apps and custom tools we choose what fits the project and explain why.' },
 ] as const;

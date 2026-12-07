@@ -43,3 +43,41 @@ test('contact API validates input and privately forwards a valid enquiry', async
     if (originalKey === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = originalKey;
   }
 });
+
+test('contact API accepts homepage proposal requests and rejects invalid ones', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalUrl = process.env.SUPABASE_URL;
+  const originalKey = process.env.SUPABASE_ANON_KEY;
+  const rows = [];
+  try {
+    process.env.SUPABASE_URL = 'https://project.supabase.co';
+    process.env.SUPABASE_ANON_KEY = 'test-anon-key';
+    globalThis.fetch = async (_url, options) => { rows.push(JSON.parse(options.body)); return new Response(null, { status: 201 }); };
+    const send = async (body) => { const response = responseRecorder(); await handler({ method: 'POST', body: { formType: 'proposal', ...body } }, response); return response.statusCode; };
+
+    assert.equal(await send({ variant: 'hero', contact: 'not a contact' }), 400);
+    assert.equal(await send({ variant: 'full', name: 'Test Person', email: 'person@example.com', service: 'Unknown' }), 400);
+    assert.equal(rows.length, 0);
+
+    assert.equal(await send({ variant: 'hero', contact: 'Person@Example.com' }), 200);
+    assert.equal(rows[0].email, 'person@example.com');
+    assert.equal('website' in rows[0], false);
+
+    assert.equal(await send({ variant: 'hero', contact: 'example.com' }), 200);
+    assert.equal(rows[1].email, null);
+    assert.equal(rows[1].website, 'example.com');
+    assert.ok(rows[1].message.length >= 20);
+
+    assert.equal(await send({ variant: 'full', name: 'Test Person', email: 'person@example.com', service: 'Graphic Design', budget: '[ranges]' }), 200);
+    assert.equal(rows[2].service_interest, 'Graphic design');
+    assert.match(rows[2].message, /Budget range: \[ranges\]/);
+
+    // Honeypot: accepted silently, never stored.
+    assert.equal(await send({ variant: 'hero', contact: 'bot@example.com', website: 'https://spam.example' }), 200);
+    assert.equal(rows.length, 3);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = originalUrl;
+    if (originalKey === undefined) delete process.env.SUPABASE_ANON_KEY; else process.env.SUPABASE_ANON_KEY = originalKey;
+  }
+});

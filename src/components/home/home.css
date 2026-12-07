@@ -1,0 +1,87 @@
+/* Homepage-only styles. Kept out of src/index.css, which holds the locked hero canvas rules. */
+/* Imported from src/main.tsx after index.css: the components layer below relies on Tailwind's layer order. */
+@layer components {
+  .home-scope {
+    --home-navy: #0b1b2f;
+    --home-navy-raised: #14304f;
+    --home-light: #f3f7fd;
+    --home-line: #d9e3ef;
+    --home-accent: #2b93f5;
+    --home-accent-hover: #5aaef8;
+    --home-cyan: #38bdf8;
+    --home-icon: #0b7fd0;
+  }
+
+  /* Sticky glass header */
+  .home-header {
+    background: rgba(6, 19, 31, 0.86);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* Figma frame: 1280 wide with 32px side margins. */
+  .home-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 1.25rem; }
+
+  .home-section { padding-block: 4rem; }
+  .home-h2 {
+    max-width: 40rem;
+    font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .home-lead { max-width: 44rem; margin-top: 1.25rem; font-size: 1.0625rem; line-height: 1.7; }
+
+  .home-card {
+    border: 1px solid var(--home-line);
+    border-radius: 0.75rem;
+    background: #fff;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--home-accent);
+    padding-inline: 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #06131f;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  .home-btn:hover { background: var(--home-accent-hover); }
+  .home-btn[disabled] { cursor: progress; opacity: 0.7; }
+
+  .home-field {
+    width: 100%;
+    min-height: 3rem;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 0.5rem;
+    background: #081625;
+    padding-inline: 0.875rem;
+    font-size: 1rem;
+    color: #fff;
+  }
+  .home-field::placeholder { color: #9fb3c6; }
+  .home-field[aria-invalid="true"] { border-color: #ff9a9a; }
+  .home-field option { color: #102538; background: #fff; }
+
+  /* Focus rings need a light colour on the dark bands. */
+  .home-dark :focus-visible { outline-color: #8fc7ff; }
+
+  .home-sticky-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  @media (min-width: 768px) {
+    .home-container { padding-inline: 2rem; }
+    .home-section { padding-block: 5rem; }
+  }
+  @media (min-width: 1024px) {
+    .home-section { padding-block: 6rem; }
+  }
+}

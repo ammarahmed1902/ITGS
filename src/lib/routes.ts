@@ -8,7 +8,7 @@ function route(key: PageKey, path: string, label: string, title: string, descrip
   return {key, path, title, description, pageType, indexable: true, sitemap: true, breadcrumb: key === 'Home' ? [] : [home, ...(pageType === 'service' ? [{name:'Services', path:'/services/'}] : []), {name:label, path}]};
 }
 export const routes: Route[] = [
-  route('Home','/','Home','ITGS — Software, Digital Products & Growth','ITGS connects software development, digital products, design and digital growth in one accountable team.','home'),
+  route('Home','/','Home','Web Development & Digital Marketing Agency | ITGS','ITGS is a web development and digital marketing agency. We build websites and apps, run SEO and bring you qualified leads. Get a free proposal today.','home'),
   route('Services','/services/','Services','Digital & Technology Services | ITGS','Explore ITGS services across software development, design, digital growth and operational support.','hub'),
   route('Solutions','/solutions/','Solutions','Business & Digital Solutions | ITGS','Explore ITGS solutions organized around launching, improving, growing and operating digital products and business systems.','hub'),
   route('Work','/work/','Our Work','Internal Design Concepts | ITGS','Explore self-initiated ITGS design concepts. These examples are not client work and make no performance claims.','hub'),

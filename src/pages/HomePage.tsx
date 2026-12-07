@@ -1,40 +1,35 @@
 import Hero from '../components/home/Hero';
 import {
-  ClosingCta,
+  CaseStudiesSection,
   FaqSection,
+  FinalCta,
+  IndustriesSection,
   InsightsSection,
-  PrinciplesSection,
   ProcessSection,
   ServicesSection,
-  SolutionsSection,
-  WorkSection,
+  StatsBar,
+  TestimonialsSection,
+  WhySection,
 } from '../components/home/HomeSections';
-import { ApprovedCaseStudies, ApprovedIndustries, ApprovedProofBar, ApprovedTestimonials } from '../components/home/ApprovedContentSections';
-import type { BlogPost } from '../domain/entities/BlogPost';
 
-type Props = {
-  setActivePage: (page: string) => void;
-  posts: BlogPost[];
-  loading: boolean;
-};
-
-/** Section order is documented in design/HOMEPAGE-STRUCTURE.md. */
-export default function HomePage({ setActivePage, posts, loading }: Props) {
+/**
+ * Section order is documented in design/HOMEPAGE-STRUCTURE.md.
+ * The homepage header, footer and mobile sticky bar are rendered by App for the Home route.
+ */
+export default function HomePage() {
   return (
     <>
-      <Hero setActivePage={setActivePage} />
-      <ApprovedProofBar />
-      <ServicesSection setActivePage={setActivePage} />
-      <SolutionsSection setActivePage={setActivePage} />
-      <ProcessSection setActivePage={setActivePage} />
-      <PrinciplesSection />
-      <WorkSection setActivePage={setActivePage} />
-      <ApprovedCaseStudies />
-      <ApprovedIndustries />
-      <ApprovedTestimonials />
-      <InsightsSection posts={posts} loading={loading} setActivePage={setActivePage} />
-      <FaqSection setActivePage={setActivePage} />
-      <ClosingCta setActivePage={setActivePage} />
+      <Hero />
+      <StatsBar />
+      <ServicesSection />
+      <CaseStudiesSection />
+      <IndustriesSection />
+      <ProcessSection />
+      <WhySection />
+      <TestimonialsSection />
+      <InsightsSection />
+      <FaqSection />
+      <FinalCta />
     </>
   );
 }

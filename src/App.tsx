@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType, type MouseEvent } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import HomeHeader from './components/home/HomeHeader';
+import HomeFooter,{MobileStickyBar} from './components/home/HomeFooter';
 import ErrorBoundary from './components/ErrorBoundary';
 import {loadPage,type PageProps} from './lib/pageLoader';
 import {resolveRoute,routeForKey,type Route} from './lib/routes';
@@ -40,18 +42,23 @@ export default function App({data,initialPage}:{data:AppData;initialPage:Compone
     if(url.origin!==location.origin||anchor.target==='_blank'||anchor.hasAttribute('download')||anchor.getAttribute('href')==='#main-content')return;
     const next=resolveRoute(url.pathname,data.posts);if(next.key==='NotFound')return;
     event.preventDefault();event.stopPropagation();
+    // Internal links never reach their own onClick (propagation stops here), so tagged links are tracked here.
+    if(anchor.dataset.analytics==='proposal_click')emitAnalytics('proposal_click',view.route.path);
     if(next.key==='Contact')emitAnalytics('contact_click',view.route.path);
     else if(next.pageType==='service')emitAnalytics('service_click',next.path);
     else if(next.key==='Solutions')emitAnalytics('solution_click',next.path);
     else if(next.pageType==='article')emitAnalytics('insight_click',next.path);
     void navigate(next.path+url.hash);
   }
+  // The homepage has its own header, footer and mobile sticky bar; every other page keeps the shared ones.
+  const home=view.route.key==='Home';
   return <div className="min-h-screen bg-starfield" onClickCapture={capture}>
     <a href="#main-content" tabIndex={0} className="skip-link">Skip to main content</a>
-    <Navbar key={view.route.path} activePage={view.route.key} setActivePage={page=>void navigate(routeForKey(page,data.posts).path)}/>
+    {home?<HomeHeader/>:<Navbar key={view.route.path} activePage={view.route.key} setActivePage={page=>void navigate(routeForKey(page,data.posts).path)}/>}
     {navigationError&&<div className="fixed inset-x-4 top-24 z-50 rounded-lg border bg-white p-4" role="alert">This page could not load. Please try the link again or reload.</div>}
     <main id="main-content" tabIndex={-1}><ErrorBoundary key={view.route.path} config={data.config}><view.Page setActivePage={page=>void navigate(routeForKey(page,data.posts).path)} posts={data.posts} loading={false} error={null} serviceId={view.route.key.slice(8)} config={data.config} route={view.route}/></ErrorBoundary></main>
-    <Footer setActivePage={page=>void navigate(routeForKey(page,data.posts).path)} compact={view.route.pageType==='service'}/>
+    {home?<HomeFooter/>:<Footer setActivePage={page=>void navigate(routeForKey(page,data.posts).path)} compact={view.route.pageType==='service'}/>}
+    {home&&<MobileStickyBar/>}
     {(data.config.privacyUrl||data.config.analyticsEndpoint)&&<div className="bg-midnight px-5 pb-6 text-center text-sm text-white"><div className="flex justify-center gap-6">{data.config.privacyUrl&&<a className="underline" href={data.config.privacyUrl}>Privacy notice</a>}{data.config.analyticsEndpoint&&<button onClick={()=>setPreferences(v=>!v)} className="underline" aria-expanded={preferences}>Analytics preferences</button>}</div>{preferences&&<div className="mx-auto mt-4 max-w-xl rounded-md border border-white/30 p-5"><p>Allow optional analytics to help us understand page visits and booking actions? No form details are collected by this site's analytics.</p><div className="mt-4 flex justify-center gap-4"><button className="btn-light" onClick={()=>{setAnalyticsConsent(true);setPreferences(false);}}>Allow analytics</button><button className="btn-outline-dark" onClick={()=>{setAnalyticsConsent(false);setPreferences(false);}}>Reject analytics</button></div></div>}</div>}
   </div>;
 }

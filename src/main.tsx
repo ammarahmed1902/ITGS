@@ -3,6 +3,8 @@ import App,{type AppData} from './App';
 import {loadPage} from './lib/pageLoader';
 import {resolveRoute} from './lib/routes';
 import './index.css';
+// Must load after index.css so Tailwind's cascade layer order is declared first.
+import './components/home/home.css';
 async function start(){
   const root=document.getElementById('root');if(!root)throw new Error('Missing application root');
   const source=document.getElementById('itgs-page-data');
