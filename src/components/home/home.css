@@ -14,10 +14,10 @@
 
   /* Sticky glass header */
   .home-header {
-    background: rgba(6, 19, 31, 0.86);
+    background: rgba(6, 19, 31, 0.92);
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 
   /* Figma frame: 1280 wide with 32px side margins. */

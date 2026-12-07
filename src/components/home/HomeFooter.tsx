@@ -4,8 +4,8 @@ import Logo from '../Logo';
 import { footer, industries, services, stickyBar, whatsappHref } from './homeContent';
 
 const heading = 'mb-4 text-sm font-semibold tracking-normal text-white';
-const list = 'm-0 grid list-none gap-1 p-0 text-sm text-[#b9c8d6]';
-const link = 'inline-flex min-h-9 items-center hover:text-white';
+const list = 'm-0 grid list-none p-0 text-sm text-[#b9c8d6]';
+const link = 'inline-flex min-h-11 items-center hover:text-white';
 
 /** Homepage footer. Other pages keep the shared Footer. */
 export default function HomeFooter() {
@@ -14,7 +14,7 @@ export default function HomeFooter() {
       <div className="home-container">
         <div className="grid gap-10 border-b border-white/15 pb-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
           <div>
-            <Logo />
+            <Logo lazy />
             <p className="mt-5 max-w-sm text-sm leading-6 text-[#b9c8d6]">{footer.line}</p>
           </div>
           <div>
